@@ -35,7 +35,13 @@ sh fabriquer-iso-mcie-cloud.sh debian-13.X.0-amd64-netinst.iso
 
 ## 4. Par GitHub Actions
 
-*Actions › ISO › Run workflow* construit l'ISO et la fournit en artefact pendant 30 jours. Une **étiquette** `vX.Y.Z` (posée par `publier/publier-github`) construit l'ISO et la joint à la **Release**, avec les fichiers de `telechargements/` (voir `iso/ISO-RELEASES.md`).
+Une **étiquette** `vX.Y.Z` (posée par `publier/publier-github`) lance le workflow **ISO** :
+
+1. la **Release** est créée tout de suite avec les fichiers de `telechargements/` ;
+2. la netinst officielle Debian 13 est téléchargée et vérifiée, l'ISO est construite ;
+3. l'**ISO** et son `.sha256` sont ajoutés à la Release (15 à 25 minutes après l'étiquette).
+
+*Actions › ISO › Run workflow* (case « publier » cochée) refait tout sans repousser d'étiquette : c'est la marche à suivre si l'ISO manque dans la Release. Les tests automatiques tournent dans une tâche à part et n'empêchent plus la publication. Voir `iso/ISO-RELEASES.md`.
 
 ## 5. Installation sans questions
 

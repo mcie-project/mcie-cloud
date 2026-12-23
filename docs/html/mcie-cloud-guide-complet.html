@@ -662,7 +662,13 @@ bash iso/construire-iso.sh debian-13.X.0-amd64-netinst.iso  # ou avec une netins
 sh fabriquer-iso-mcie-cloud.sh debian-13.X.0-amd64-netinst.iso
 </code></pre>
 <h2 id="gmciecloud06constructioniso-4-par-github-actions">4. Par GitHub Actions</h2>
-<p><em>Actions › ISO › Run workflow</em> construit l'ISO et la fournit en artefact pendant 30 jours. Une <strong>étiquette</strong> <code>vX.Y.Z</code> (posée par <code>publier/publier-github</code>) construit l'ISO et la joint à la <strong>Release</strong>, avec les fichiers de <code>telechargements/</code> (voir <code>iso/ISO-RELEASES.md</code>).</p>
+<p>Une <strong>étiquette</strong> <code>vX.Y.Z</code> (posée par <code>publier/publier-github</code>) lance le workflow <strong>ISO</strong> :</p>
+<ol>
+<li>la <strong>Release</strong> est créée tout de suite avec les fichiers de <code>telechargements/</code> ;</li>
+<li>la netinst officielle Debian 13 est téléchargée et vérifiée, l'ISO est construite ;</li>
+<li>l'<strong>ISO</strong> et son <code>.sha256</code> sont ajoutés à la Release (15 à 25 minutes après l'étiquette).</li>
+</ol>
+<p><em>Actions › ISO › Run workflow</em> (case « publier » cochée) refait tout sans repousser d'étiquette : c'est la marche à suivre si l'ISO manque dans la Release. Les tests automatiques tournent dans une tâche à part et n'empêchent plus la publication. Voir <code>iso/ISO-RELEASES.md</code>.</p>
 <h2 id="gmciecloud06constructioniso-5-installation-sans-questions">5. Installation sans questions</h2>
 <p>Copiez <code>iso/reponses.cfg.exemple</code> en <strong><code>iso/reponses.cfg</code></strong>, remplissez <code>ORGANISATION</code>, <code>MOT_DE_PASSE</code> (12 caractères minimum) et <code>DONNEES_EXEMPLE</code>, puis construisez l'ISO. Au premier démarrage, MCIE Cloud s'installe sans rien demander ; le fichier est effacé du serveur juste après. <code>iso/reponses.cfg</code> est exclu du dépôt (<code>.gitignore</code>) : ne le publiez jamais, il contient un mot de passe.</p>
 <h2 id="gmciecloud06constructioniso-6-copier-sur-une-cle-et-tester">6. Copier sur une clé et tester</h2>
@@ -714,48 +720,54 @@ sh fabriquer-iso-mcie-cloud.sh debian-13.X.0-amd64-netinst.iso
 <tbody>
 <tr>
 <td>1</td>
+<td>Aucune ISO dans la Release GitHub après la publication</td>
+<td>la Release n'était créée qu'à la toute fin du workflow : un test en échec sur le serveur de GitHub (MCIE Cloud : Pillow absent) ou une construction pas encore finie (15 à 25 minutes) ne laissaient rien dans <em>Releases</em></td>
+<td>workflow refait : Release créée tout de suite avec les téléchargements, ISO ajoutée à la fin de la construction, tests à part (ils ne bloquent plus l'ISO), relance possible par <em>Actions › ISO › Run workflow</em> ; le script de publication s'arrête si l'étiquette est refusée</td>
+</tr>
+<tr>
+<td>2</td>
 <td>Deux applications MCIE sur le même serveur se gênaient</td>
 <td>toutes les premières versions proposaient le même port</td>
 <td>un port par application : ITSM 10980, Supervision 10970, Kanban 10960, Visio 10950, Cloud 10940, Scolarité 10930 (option <code>--port</code> pour en choisir un autre)</td>
 </tr>
 <tr>
-<td>2</td>
+<td>3</td>
 <td>Derrière un proxy inverse, le journal et le blocage après 5 essais voyaient tous les clients avec l'adresse 127.0.0.1</td>
 <td>l'adresse du client n'était lue que sur la connexion TCP</td>
 <td>l'en-tête <code>X-Forwarded-For</code> est pris en compte, seulement quand la connexion vient de 127.0.0.1 ou ::1</td>
 </tr>
 <tr>
-<td>3</td>
+<td>4</td>
 <td>Un champ de recherche à liste (personne, matériel…) affichait parfois les résultats d'une frappe précédente</td>
 <td>deux réponses du serveur arrivaient dans le désordre</td>
 <td>chaque recherche est numérotée ; une réponse périmée est ignorée</td>
 </tr>
 <tr>
-<td>4</td>
+<td>5</td>
 <td>Nom de fichier et script Windows de publication illisibles pour une application au nom accentué</td>
 <td>accents dans les noms de fichiers et dans le <code>.bat</code> (page de code de la console Windows)</td>
 <td>noms de fichiers et <code>publier-github.bat</code> en ASCII</td>
 </tr>
 <tr>
-<td>5</td>
+<td>6</td>
 <td>Les rappels d'agenda ne partaient pas</td>
 <td>conflit de nom de colonne dans la requête des rappels</td>
 <td>requête corrigée</td>
 </tr>
 <tr>
-<td>6</td>
+<td>7</td>
 <td>Cocher un fichier en sélectionnait parfois un autre</td>
 <td>case liée à la position dans la liste, pas au fichier</td>
 <td>case liée à l'identifiant du fichier</td>
 </tr>
 <tr>
-<td>7</td>
+<td>8</td>
 <td>La liste « sautait » au début d'un glisser-déposer</td>
 <td>la barre de sélection apparaissait pendant le déplacement</td>
 <td>la barre n'est plus affichée au début du glisser</td>
 </tr>
 <tr>
-<td>8</td>
+<td>9</td>
 <td>La vue semaine de l'agenda faisait défiler toute la page</td>
 <td>pas de zone de défilement propre</td>
 <td>défilement dans la grille, en-têtes fixes</td>

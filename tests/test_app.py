@@ -258,7 +258,10 @@ class Fichiers(unittest.TestCase):
             self.assertEqual(ana.entetes["Content-Type"], "application/octet-stream")
 
     def test_miniature(self):
-        from PIL import Image
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow absent (paquet python3-pil, installé par install.sh)")
         b = io.BytesIO()
         Image.new("RGB", (900, 600), (9, 99, 200)).save(b, "PNG")
         i = envoyer(ana, "i.png", b.getvalue())

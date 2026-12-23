@@ -200,7 +200,13 @@ bash iso/construire-iso.sh debian-13.X.0-amd64-netinst.iso  # ou avec une netins
 sh fabriquer-iso-mcie-cloud.sh debian-13.X.0-amd64-netinst.iso
 </code></pre>
 <h2 id="4-par-github-actions">4. Par GitHub Actions</h2>
-<p><em>Actions › ISO › Run workflow</em> construit l'ISO et la fournit en artefact pendant 30 jours. Une <strong>étiquette</strong> <code>vX.Y.Z</code> (posée par <code>publier/publier-github</code>) construit l'ISO et la joint à la <strong>Release</strong>, avec les fichiers de <code>telechargements/</code> (voir <code>iso/ISO-RELEASES.md</code>).</p>
+<p>Une <strong>étiquette</strong> <code>vX.Y.Z</code> (posée par <code>publier/publier-github</code>) lance le workflow <strong>ISO</strong> :</p>
+<ol>
+<li>la <strong>Release</strong> est créée tout de suite avec les fichiers de <code>telechargements/</code> ;</li>
+<li>la netinst officielle Debian 13 est téléchargée et vérifiée, l'ISO est construite ;</li>
+<li>l'<strong>ISO</strong> et son <code>.sha256</code> sont ajoutés à la Release (15 à 25 minutes après l'étiquette).</li>
+</ol>
+<p><em>Actions › ISO › Run workflow</em> (case « publier » cochée) refait tout sans repousser d'étiquette : c'est la marche à suivre si l'ISO manque dans la Release. Les tests automatiques tournent dans une tâche à part et n'empêchent plus la publication. Voir <code>iso/ISO-RELEASES.md</code>.</p>
 <h2 id="5-installation-sans-questions">5. Installation sans questions</h2>
 <p>Copiez <code>iso/reponses.cfg.exemple</code> en <strong><code>iso/reponses.cfg</code></strong>, remplissez <code>ORGANISATION</code>, <code>MOT_DE_PASSE</code> (12 caractères minimum) et <code>DONNEES_EXEMPLE</code>, puis construisez l'ISO. Au premier démarrage, MCIE Cloud s'installe sans rien demander ; le fichier est effacé du serveur juste après. <code>iso/reponses.cfg</code> est exclu du dépôt (<code>.gitignore</code>) : ne le publiez jamais, il contient un mot de passe.</p>
 <h2 id="6-copier-sur-une-cle-et-tester">6. Copier sur une clé et tester</h2>
